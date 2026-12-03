@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Door opener: virtual test room (Group 9)</title>
+<title>Door opener: virtual test room v2 (Group 9)</title>
 <style>
 :root{
   --ink:#15202B; --muted:#5B6672; --line:#D5D9DE; --bg:#F4F2EE; --panel:#FFFFFF;
@@ -53,8 +53,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 </head>
 <body>
 <header>
-  <h1>Door opener: virtual test room</h1>
-  <p>Picture yourself standing in a hallway at this door. The push-button panel is the Group 9 prototype v1 from our drawing, shown at the sizes in the drawing. Use the big panel on the right, then do the four tasks and rate each one. This is a screen mock-up, not real hardware.</p>
+  <h1>Door opener: virtual test room (v2)</h1>
+  <p>Picture yourself standing in a hallway at this door. The push-button panel is the Group 9 prototype v1 from our drawing, shown at the sizes in the drawing. Use the big panel (on the right on a laptop, below the room on a phone), then do the four tasks and rate each one. This is a screen mock-up, not real hardware.</p>
 </header>
 
 <main>
@@ -82,14 +82,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
     <section class="box" aria-labelledby="about">
       <h2 id="about">What this is built from</h2>
-      <p class="small">Sizes come from Door Push-Button Opener drawing v1: panel 4 by 7 in, buttons at least 1.2 in tall, gaps of 0.4 in, panel sticks out 0.75 in, panel bottom at 36 in. The 34 to 48 in band is the ADA range for door hardware (2010 ADA Standards, 404.2.7). The people are simple outlines for scale, not measured models. Security, Bluetooth pairing, wiring and fire-door rules are not designed yet.</p>
+      <p class="small">v2 adds three ideas from teammate Nathan: an adjustable release time, a push/pull label on the door, and a "latch open" message on the panel. Sizes come from Door Push-Button Opener drawing v1: panel 4 by 7 in, buttons at least 1.2 in tall, gaps of 0.4 in, panel sticks out 0.75 in, panel bottom at 36 in. The 34 to 48 in band is the ADA range for door hardware (2010 ADA Standards, 404.2.7). The people are simple outlines for scale, not measured models. Security, Bluetooth pairing, wiring and fire-door rules are not designed yet.</p>
     </section>
   </div>
 
   <div class="col">
     <section class="box" aria-labelledby="panelh">
       <h2 id="panelh">The panel, close up</h2>
-      <div class="closeup">
+      <div class="closeup" style="flex-direction:column;align-items:center;gap:8px">
+        <div style="background:#fff;border:2px solid #8B8B8B;border-radius:6px;padding:4px 22px;font-weight:700;letter-spacing:.08em" aria-label="Label on the door above the panel">PULL</div>
+        <div class="small" style="margin:0">Label on the door, above the panel</div>
         <svg id="panel" viewBox="0 0 400 700" role="group" aria-label="Door panel with LOCKED display, OPEN button, LOCK / UNLOCK button and battery light"></svg>
       </div>
       <div class="row">
@@ -101,11 +103,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
             <button data-v="dead" aria-pressed="false">Dead</button>
           </div>
         </div>
+        <div>
+          <label>Release time</label>
+          <div class="seg" id="hold" role="group" aria-label="Release time in seconds">
+            <button data-v="5" aria-pressed="true">5 s</button>
+            <button data-v="10" aria-pressed="false">10 s</button>
+            <button data-v="15" aria-pressed="false">15 s</button>
+          </div>
+        </div>
         <div style="align-self:flex-end">
           <button class="act" id="override">Use manual override (key or lever)</button>
         </div>
       </div>
-      <p class="small" style="margin-top:10px">OPEN releases the latch for about 5 seconds. In the real prototype you would pull the door yourself. Here the door swings for you. The manual override always works, even with a dead battery.</p>
+      <p class="small" style="margin-top:10px">OPEN releases the latch for the release time you pick, and the panel shows LATCH OPEN with a countdown. In the real prototype you would pull the door yourself. Here the door swings for you. The manual override always works, even with a dead battery.</p>
     </section>
 
     <section class="box" aria-labelledby="tasksh">
@@ -116,7 +126,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
           <select id="age"><option value="">Choose</option><option>Under 30</option><option>30 to 49</option><option>50 to 64</option><option>65 or older</option></select></div>
       </div>
       <div id="tasks" style="margin-top:14px"></div>
-      <label for="notes">Anything that confused you or that you would change?</label>
+      <div class="two" style="margin-top:14px">
+        <div><label for="clear">Was it clear when the latch was open?</label>
+          <select id="clear"><option value="">Choose</option><option>Yes</option><option>Somewhat</option><option>No</option></select></div>
+        <div><label for="feel">How did the release time feel?</label>
+          <select id="feel"><option value="">Choose</option><option>Too short</option><option>Just right</option><option>Too long</option></select></div>
+      </div>
+      <label for="notes" style="margin-top:14px">Anything that confused you or that you would change?</label>
       <textarea id="notes" rows="3"></textarea>
       <div class="row">
         <button class="act primary" id="copy">Copy results (CSV)</button>
@@ -135,15 +151,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   var INK="#15202B", GREEN="#1F6B3F", RED="#C0392B", AMBER="#B7791F";
 
   // ---- state
-  var S={locked:true,battery:"ok",open:false,person:"std",h:36,timer:null,theta:0};
+  var S={locked:true,battery:"ok",open:false,person:"std",h:36,timer:null,theta:0,hold:5,remain:0,tick:null};
   var KEY="agng361_g9_virtual_door_v1";
   var TASKS=[
-    {id:"open",t:"1. Open the door",d:"Battery OK. The door starts locked."},
+    {id:"open",t:"1. Open the door",d:"Battery OK. The door starts locked. Also tell us: does the door push or pull?"},
     {id:"lock",t:"2. Lock the door, then unlock it",d:"Use the panel only."},
     {id:"low",t:"3. Find out if the battery is low",d:"Set Battery to Low first. Can you tell, without help?"},
     {id:"dead",t:"4. Get through the door with a dead battery",d:"Set Battery to Dead first."}
   ];
-  var R={who:"",age:"",notes:"",tasks:{}};
+  var R={who:"",age:"",notes:"",clear:"",feel:"",tasks:{}};
   TASKS.forEach(function(t){R.tasks[t.id]={start:0,secs:"",rating:""}});
   try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.tasks)R=o}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
@@ -187,6 +203,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     while(pg.firstChild)pg.removeChild(pg.firstChild);
     var pw=4*U, ph=7*U, px=DX2-8-pw, py=Y(S.h)-ph;
     el("rect",{x:px,y:py,width:pw,height:ph,rx:3,fill:"#E4E4E4",stroke:"#8B8B8B"},pg);
+    el("rect",{x:px,y:py-16,width:pw,height:12,rx:2,fill:"#fff",stroke:"#8B8B8B"},pg);
+    var pl=el("text",{x:px+pw/2,y:py-7,"text-anchor":"middle","font-size":"9","font-weight":"700",fill:INK},pg);pl.textContent="PULL";
     el("rect",{x:px+3,y:py+4,width:pw-6,height:7,rx:1,fill:INK},pg);
     el("rect",{x:px+3,y:py+15,width:pw-6,height:18,rx:2,fill:S.battery==="dead"?"#5B6672":GREEN},pg);
     el("rect",{x:px+3,y:py+37,width:pw-6,height:9,rx:2,fill:"#fff",stroke:"#8B8B8B"},pg);
@@ -245,11 +263,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     var dead=S.battery==="dead";
     el("rect",{x:2,y:2,width:396,height:696,rx:26,fill:"#E4E4E4",stroke:"#8B8B8B","stroke-width":4},panel);
     // display 0.9 in
-    el("rect",{x:40,y:50,width:320,height:90,rx:10,fill:dead?"#2a3036":INK},panel);
-    if(!dead){
-      var tx=el("text",{x:62,y:106,"font-size":"38","font-weight":"700",fill:"#fff"},panel);tx.textContent=S.locked?"LOCKED":"UNLOCKED";
-      el("circle",{cx:336,cy:95,r:11,fill:S.locked?RED:"#3DAE6B"},panel);
-    }
+    el("g",{id:"disp"},panel);drawDisplay();
     // OPEN 2.3 in
     var o=el("g",{"class":"hit",role:"button",tabindex:"0","aria-label":"OPEN button"},panel);
     el("rect",{x:40,y:180,width:320,height:230,rx:18,fill:dead?"#6b747c":GREEN,stroke:"#0f3d24","stroke-width":3},o);
@@ -267,27 +281,43 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     o.addEventListener("click",pressOpen);l.addEventListener("click",pressLock);
     [[o,pressOpen],[l,pressLock]].forEach(function(p){p[0].addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();p[1]()}})});
   }
+  function drawDisplay(){
+    var g=document.getElementById("disp");if(!g)return;
+    while(g.firstChild)g.removeChild(g.firstChild);
+    var dead=S.battery==="dead";
+    el("rect",{x:40,y:50,width:320,height:90,rx:10,fill:dead?"#2a3036":INK},g);
+    if(dead)return;
+    if(S.remain>0){
+      var a=el("text",{x:62,y:106,"font-size":"30","font-weight":"700",fill:"#fff"},g);a.textContent="LATCH OPEN";
+      var b=el("text",{x:340,y:106,"text-anchor":"end","font-size":"30","font-weight":"700",fill:"#7BE0A3"},g);b.textContent=S.remain+"s";
+    }else{
+      var t=el("text",{x:62,y:106,"font-size":"38","font-weight":"700",fill:"#fff"},g);t.textContent=S.locked?"LOCKED":"UNLOCKED";
+      el("circle",{cx:336,cy:95,r:11,fill:S.locked?RED:"#3DAE6B"},g);
+    }
+  }
   var st=document.createElement("style");st.textContent="@keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}.blink{animation:bl 1s infinite}@media (prefers-reduced-motion:reduce){.blink{animation:none}}";document.head.appendChild(st);
 
   var status=document.getElementById("status");
   function say(t){status.textContent=t}
 
-  function closeLater(){
-    clearTimeout(S.timer);
-    S.timer=setTimeout(function(){
-      animateDoor(0,function(){S.open=false;say(S.locked?"Door closed and locked.":"Door closed, latch back in.");});
-    },5000);
-  }
   function openDoor(msg){
-    S.open=true;say(msg);
+    S.open=true;S.remain=S.hold;say(msg);drawDisplay();
     animateDoor(1.2,function(){});
-    closeLater();
+    clearInterval(S.tick);
+    S.tick=setInterval(function(){
+      S.remain--;
+      if(S.remain<=0){
+        clearInterval(S.tick);S.remain=0;
+        animateDoor(0,function(){S.open=false;say(S.locked?"Door closed and locked.":"Door closed, latch back in.");});
+      }
+      drawDisplay();
+    },1000);
   }
   function pressOpen(){
     if(S.battery==="dead"){say("Nothing happens. The panel has no power. Try the manual override.");return}
     if(S.open){say("Door is already open.");return}
     if(S.locked){say("Locked. Press LOCK / UNLOCK first.");return}
-    openDoor("Latch released for about 5 seconds. Pull the door now.");
+    openDoor("Latch released for "+S.hold+" seconds. The panel says LATCH OPEN. Pull the door now.");
   }
   function pressLock(){
     if(S.battery==="dead"){say("Nothing happens. The panel has no power.");return}
@@ -307,6 +337,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     [].forEach.call(bt.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
     drawPanel();redraw();
     say(S.battery==="ok"?"Battery OK.":S.battery==="low"?"Battery is low. Look at the panel.":"Battery is dead. The panel is dark.");
+  });
+
+  var hd=document.getElementById("hold");
+  hd.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    S.hold=+b.getAttribute("data-v");
+    [].forEach.call(hd.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+    say("Release time set to "+S.hold+" seconds.");
   });
 
   // person + height
@@ -349,12 +387,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   }
   var who=document.getElementById("who"),age=document.getElementById("age"),notes=document.getElementById("notes");
   who.value=R.who||"";age.value=R.age||"";notes.value=R.notes||"";
+  var clr=document.getElementById("clear"),feel=document.getElementById("feel");
+  clr.value=R.clear||"";feel.value=R.feel||"";
+  clr.onchange=function(){R.clear=clr.value;save()};feel.onchange=function(){R.feel=feel.value;save()};
   who.oninput=function(){R.who=who.value;save()};age.onchange=function(){R.age=age.value;save()};notes.oninput=function(){R.notes=notes.value;save()};
 
   function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
   document.getElementById("copy").onclick=function(){
-    var rows=[["tester","age_group","task","seconds","ease_1_to_5","notes"]];
-    TASKS.forEach(function(t,i){var r=R.tasks[t.id];rows.push([R.who,R.age,t.t,r.secs,r.rating,i===0?R.notes:""])});
+    var rows=[["tester","age_group","task","seconds","ease_1_to_5","latch_message_clear","release_time_feel","notes"]];
+    TASKS.forEach(function(t,i){var r=R.tasks[t.id];rows.push([R.who,R.age,t.t,r.secs,r.rating,i===0?R.clear:"",i===0?R.feel:"",i===0?R.notes:""])});
     var txt=rows.map(function(r){return r.map(csvCell).join(",")}).join("\n");
     var msg=document.getElementById("copied");
     function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");msg.textContent="Copied."}catch(e){msg.textContent="Could not copy. Select the text yourself."}document.body.removeChild(ta)}
@@ -362,8 +403,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   };
   document.getElementById("reset").onclick=function(){
     if(!confirm("Clear this tester's times, ratings and notes?"))return;
-    R={who:"",age:"",notes:"",tasks:{}};TASKS.forEach(function(t){R.tasks[t.id]={start:0,secs:"",rating:""}});
-    who.value="";age.value="";notes.value="";save();renderTasks();
+    R={who:"",age:"",notes:"",clear:"",feel:"",tasks:{}};TASKS.forEach(function(t){R.tasks[t.id]={start:0,secs:"",rating:""}});
+    who.value="";age.value="";notes.value="";clr.value="";feel.value="";save();renderTasks();
   };
 
   // init

@@ -194,15 +194,7 @@
       <div><label for="cond">Condition</label><select id="cond"><option>Normal hands</option><option>Gloves on</option><option>Two fingers taped together</option><option>Wet or soapy hands</option><option>Limited grip (tester volunteered)</option></select></div>
       <div><label for="dev">Device used</label><select id="dev"><option>Phone</option><option>Tablet</option><option>Laptop</option><option>Printed paper version</option></select></div>
     </div>
-    <fieldset>
-      <legend>Read this to the tester before you begin</legend>
-      <div class="checks">
-        <label><input type="checkbox" class="chk"> This is a test of the design, not of you. Nothing you do is wrong.</label>
-        <label><input type="checkbox" class="chk"> You can stop at any time, and we will stop if anything is uncomfortable.</label>
-        <label><input type="checkbox" class="chk"> We record your first name or a number only, and ask before taking any photo.</label>
-      </div>
-    </fieldset>
-    <div class="row"><button class="primary" id="begin" disabled>Begin tasks</button><span class="hint" id="beginHint" style="margin:0">Tick all three to continue.</span></div>
+    <div class="row"><button class="primary" id="begin">Begin tasks</button><span class="hint" id="beginHint" style="margin:0"></span></div>
   </div>
 
   <!-- RUN: test -->
@@ -330,7 +322,7 @@
   function phase(name) { ["setup", "test", "after"].forEach(function (id) { $(id).classList.toggle("hidden", id !== name); }); window.scrollTo(0, 0); }
 
   /* setup */
-  function ready() { var ok = qa(".chk").every(function (c) { return c.checked; }); $("begin").disabled = !ok; $("beginHint").textContent = ok ? "Ready." : "Tick all three to continue."; }
+  function ready() { var ok = qa(".chk").every(function (c) { return c.checked; }); $("begin").disabled = !ok; $("beginHint").textContent = ""; }
   qa(".chk").forEach(function (c) { c.addEventListener("change", ready); });
   $("begin").onclick = function () {
     var all = load(), used = all.map(function (r) { return r.meta.id; }), n = all.length + 1;

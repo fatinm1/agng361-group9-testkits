@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door opener: virtual test room (Group 9)</title>
+<style>
+:root{
+  --ink:#15202B; --muted:#5B6672; --line:#D5D9DE; --bg:#F4F2EE; --panel:#FFFFFF;
+  --green:#1F6B3F; --red:#C0392B; --amber:#B7791F; --band:#CFE0F5;
+  --fs-s:14px; --fs-m:16px; --fs-l:22px; --fs-xl:30px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-m)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:28px 24px 8px;max-width:1180px;margin:0 auto}
+h1{font-size:var(--fs-xl);margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);max-width:68ch}
+main{max-width:1180px;margin:0 auto;padding:12px 24px 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+h2{font-size:var(--fs-l);margin:0 0 10px}
+.col{display:flex;flex-direction:column;gap:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.room svg{width:100%;height:auto;display:block}
+.status{font-weight:600;min-height:1.5em;margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+label{font-size:var(--fs-s);color:var(--muted);display:block;margin-bottom:4px}
+select,input[type=text],textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+input[type=range]{width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;padding:8px 14px;background:#fff;border:0;border-right:1px solid var(--line);cursor:pointer;min-height:44px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+button.act{font:inherit;padding:10px 16px;border:1px solid var(--ink);background:#fff;border-radius:8px;cursor:pointer;min-height:44px}
+button.act.primary{background:var(--ink);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid #2E6FD8;outline-offset:2px}
+.verdict{margin:10px 0 0;padding:10px 12px;border-radius:8px;font-size:var(--fs-s)}
+.verdict.ok{background:#E3F1E8;color:#14502E}
+.verdict.bad{background:#F8E1DD;color:#7B2318}
+.closeup{display:flex;justify-content:center}
+.closeup svg{width:min(100%,300px);height:auto;touch-action:manipulation}
+.hit{cursor:pointer}
+.task{border-top:1px solid var(--line);padding:14px 0}
+.task:first-of-type{border-top:0;padding-top:0}
+.task h3{font-size:var(--fs-m);margin:0 0 2px}
+.task p{margin:0 0 8px;color:var(--muted);font-size:var(--fs-s)}
+.rate{display:inline-flex;gap:6px;flex-wrap:wrap}
+.rate button{min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;cursor:pointer}
+.rate button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:var(--fs-s)}
+.small{font-size:var(--fs-s);color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Door opener: virtual test room</h1>
+  <p>Picture yourself standing in a hallway at this door. The push-button panel is the Group 9 prototype v1 from our drawing, shown at the sizes in the drawing. Use the big panel on the right, then do the four tasks and rate each one. This is a screen mock-up, not real hardware.</p>
+</header>
+
+<main>
+  <div class="col">
+    <section class="box room" aria-labelledby="roomh">
+      <h2 id="roomh">The room</h2>
+      <svg id="room" viewBox="0 0 780 720" role="img" aria-label="Front view of a door with the push-button panel mounted on the latch side, a ruler in inches, and a person for scale"></svg>
+      <p class="status" id="status" role="status" aria-live="polite">Door is closed and locked.</p>
+      <div class="row">
+        <div style="flex:1;min-width:200px">
+          <label for="person">Person for scale (illustration only)</label>
+          <select id="person">
+            <option value="std">Standing, 5 ft 10 in</option>
+            <option value="short">Standing, 4 ft 10 in</option>
+            <option value="seat">Seated in a wheelchair</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label for="height">Panel bottom edge above floor: <b id="hv">36</b> in</label>
+          <input type="range" id="height" min="28" max="52" step="1" value="36">
+        </div>
+      </div>
+      <p class="verdict ok" id="verdict"></p>
+    </section>
+
+    <section class="box" aria-labelledby="about">
+      <h2 id="about">What this is built from</h2>
+      <p class="small">Sizes come from Door Push-Button Opener drawing v1: panel 4 by 7 in, buttons at least 1.2 in tall, gaps of 0.4 in, panel sticks out 0.75 in, panel bottom at 36 in. The 34 to 48 in band is the ADA range for door hardware (2010 ADA Standards, 404.2.7). The people are simple outlines for scale, not measured models. Security, Bluetooth pairing, wiring and fire-door rules are not designed yet.</p>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="box" aria-labelledby="panelh">
+      <h2 id="panelh">The panel, close up</h2>
+      <div class="closeup">
+        <svg id="panel" viewBox="0 0 400 700" role="group" aria-label="Door panel with LOCKED display, OPEN button, LOCK / UNLOCK button and battery light"></svg>
+      </div>
+      <div class="row">
+        <div>
+          <label>Battery</label>
+          <div class="seg" id="batt" role="group" aria-label="Battery level">
+            <button data-v="ok" aria-pressed="true">OK</button>
+            <button data-v="low" aria-pressed="false">Low</button>
+            <button data-v="dead" aria-pressed="false">Dead</button>
+          </div>
+        </div>
+        <div style="align-self:flex-end">
+          <button class="act" id="override">Use manual override (key or lever)</button>
+        </div>
+      </div>
+      <p class="small" style="margin-top:10px">OPEN releases the latch for about 5 seconds. In the real prototype you would pull the door yourself. Here the door swings for you. The manual override always works, even with a dead battery.</p>
+    </section>
+
+    <section class="box" aria-labelledby="tasksh">
+      <h2 id="tasksh">Tasks</h2>
+      <div class="two">
+        <div><label for="who">Tester (first name or initials)</label><input type="text" id="who" autocomplete="off"></div>
+        <div><label for="age">Age group</label>
+          <select id="age"><option value="">Choose</option><option>Under 30</option><option>30 to 49</option><option>50 to 64</option><option>65 or older</option></select></div>
+      </div>
+      <div id="tasks" style="margin-top:14px"></div>
+      <label for="notes">Anything that confused you or that you would change?</label>
+      <textarea id="notes" rows="3"></textarea>
+      <div class="row">
+        <button class="act primary" id="copy">Copy results (CSV)</button>
+        <button class="act" id="reset">Clear all</button>
+        <span class="small" id="copied" role="status" aria-live="polite"></span>
+      </div>
+      <p class="small">Results stay in this browser. Copy them and paste into the group chat or a sheet.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+  var INK="#15202B", GREEN="#1F6B3F", RED="#C0392B", AMBER="#B7791F";
+
+  // ---- state
+  var S={locked:true,battery:"ok",open:false,person:"std",h:36,timer:null,theta:0};
+  var KEY="agng361_g9_virtual_door_v1";
+  var TASKS=[
+    {id:"open",t:"1. Open the door",d:"Battery OK. The door starts locked."},
+    {id:"lock",t:"2. Lock the door, then unlock it",d:"Use the panel only."},
+    {id:"low",t:"3. Find out if the battery is low",d:"Set Battery to Low first. Can you tell, without help?"},
+    {id:"dead",t:"4. Get through the door with a dead battery",d:"Set Battery to Dead first."}
+  ];
+  var R={who:"",age:"",notes:"",tasks:{}};
+  TASKS.forEach(function(t){R.tasks[t.id]={start:0,secs:"",rating:""}});
+  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.tasks)R=o}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
+
+  // ---- room scene (8 units per inch)
+  var U=8, FLOOR=690, DX=250, DW=36*U, DTOP=FLOOR-80*U, DX2=DX+DW;
+  var room=document.getElementById("room");
+  function Y(inches){return FLOOR-inches*U}
+  // wall
+  el("rect",{x:0,y:0,width:780,height:FLOOR,fill:"#ECE8E1"},room);
+  el("rect",{x:0,y:FLOOR,width:780,height:30,fill:"#C9C2B6"},room);
+  // reach band 34-48
+  el("rect",{x:70,y:Y(48),width:700,height:14*U,fill:"#CFE0F5",opacity:".7"},room);
+  var bl=el("text",{x:90,y:Y(48)-6,"text-anchor":"start","font-size":"13",fill:"#2D4F7C"},room);bl.textContent="34 to 48 in: ADA band";
+  // ruler
+  el("line",{x1:60,y1:Y(0),x2:60,y2:Y(84),stroke:INK,"stroke-width":2},room);
+  for(var i=0;i<=84;i+=6){
+    var big=i%12===0;
+    el("line",{x1:60,y1:Y(i),x2:big?78:70,y2:Y(i),stroke:INK,"stroke-width":big?2:1},room);
+    if(big){var t=el("text",{x:46,y:Y(i)+4,"text-anchor":"end","font-size":"13",fill:INK},room);t.textContent=i}
+  }
+  var ru=el("text",{x:60,y:FLOOR+22,"text-anchor":"middle","font-size":"12",fill:"#5B6672"},room);ru.textContent="inches";
+  // frame + opening
+  el("rect",{x:DX-10,y:DTOP-10,width:DW+20,height:80*U+10,fill:"#8A7F70"},room);
+  el("rect",{x:DX,y:DTOP,width:DW,height:80*U,fill:"#2E3944"},room);
+  // door (group scaled about hinge)
+  var door=el("g",{id:"door"},room);
+  el("rect",{x:DX,y:DTOP,width:DW,height:80*U,fill:"#D9C7A6",stroke:"#A8946D","stroke-width":2},door);
+  el("rect",{x:DX+22,y:DTOP+30,width:DW-44,height:230,fill:"none",stroke:"#B9A57C","stroke-width":2},door);
+  el("rect",{x:DX+22,y:DTOP+300,width:DW-44,height:250,fill:"none",stroke:"#B9A57C","stroke-width":2},door);
+  // latch module hint (edge)
+  el("rect",{x:DX2-4,y:Y(36)-2,width:4,height:26,fill:"#F3DFA3",stroke:"#B99A3E"},door);
+  var pg=el("g",{id:"rpanel"},door);
+  // person
+  var fig=el("g",{id:"fig"},room);
+  // doorway labels
+  var lab=el("text",{x:DX+DW/2,y:DTOP-20,"text-anchor":"middle","font-size":"13",fill:"#5B6672"},room);lab.textContent="hinge side ←        → latch side";
+  var lab2=el("text",{x:DX+DW/2,y:FLOOR+22,"text-anchor":"middle","font-size":"13",fill:"#5B6672"},room);lab2.textContent="Floor";
+
+  function drawRoomPanel(){
+    while(pg.firstChild)pg.removeChild(pg.firstChild);
+    var pw=4*U, ph=7*U, px=DX2-8-pw, py=Y(S.h)-ph;
+    el("rect",{x:px,y:py,width:pw,height:ph,rx:3,fill:"#E4E4E4",stroke:"#8B8B8B"},pg);
+    el("rect",{x:px+3,y:py+4,width:pw-6,height:7,rx:1,fill:INK},pg);
+    el("rect",{x:px+3,y:py+15,width:pw-6,height:18,rx:2,fill:S.battery==="dead"?"#5B6672":GREEN},pg);
+    el("rect",{x:px+3,y:py+37,width:pw-6,height:9,rx:2,fill:"#fff",stroke:"#8B8B8B"},pg);
+    el("circle",{cx:px+pw/2,cy:py+ph-4,r:2,fill:S.battery==="ok"?GREEN:S.battery==="low"?AMBER:"#9aa3ab"},pg);
+    return {x:px+pw/2,y:py+ph/2};
+  }
+
+  function drawFig(target){
+    while(fig.firstChild)fig.removeChild(fig.firstChild);
+    var fx=640, st={stroke:INK,"stroke-width":7,"stroke-linecap":"round",fill:"none"};
+    var sh,head,hip;
+    if(S.person==="seat"){
+      // wheelchair: seat 19 in, shoulder ~39 in, head centre ~47 in
+      sh=Y(39); head=Y(47); hip=Y(19);
+      el("line",Object.assign({x1:fx-40,y1:Y(19),x2:fx+10,y2:Y(19)},st),fig);
+      el("line",Object.assign({x1:fx-40,y1:Y(19),x2:fx-40,y2:Y(40)},st),fig);
+      el("circle",{cx:fx-10,cy:Y(12),r:12*U/2*1.4,fill:"none",stroke:INK,"stroke-width":5},fig);
+      el("circle",{cx:fx+60,cy:Y(5),r:5*U/1.2,fill:"none",stroke:INK,"stroke-width":4},fig);
+      el("line",Object.assign({x1:fx-18,y1:hip,x2:fx-18,y2:sh},st),fig);
+      el("line",Object.assign({x1:fx-18,y1:hip,x2:fx+30,y2:hip,"stroke-width":7},st),fig);
+      el("line",Object.assign({x1:fx+30,y1:hip,x2:fx+30,y2:Y(2)},st),fig);
+      el("circle",{cx:fx-18,cy:head,r:4.5*U,fill:"#fff",stroke:INK,"stroke-width":5},fig);
+      sh=Y(39);var shx=fx-18;
+      el("line",Object.assign({x1:shx,y1:sh,x2:target.x,y2:target.y},st),fig);
+      return;
+    }
+    var H=S.person==="short"?58:70;
+    var shy=Y(H*0.82), hy=Y(H-4.5), hipy=Y(H*0.53);
+    el("circle",{cx:fx,cy:hy,r:4.5*U,fill:"#fff",stroke:INK,"stroke-width":5},fig);
+    el("line",Object.assign({x1:fx,y1:Y(H-9),x2:fx,y2:hipy},st),fig);
+    el("line",Object.assign({x1:fx,y1:hipy,x2:fx-16,y2:Y(0)},st),fig);
+    el("line",Object.assign({x1:fx,y1:hipy,x2:fx+16,y2:Y(0)},st),fig);
+    el("line",Object.assign({x1:fx,y1:shy,x2:target.x,y2:target.y},st),fig);
+  }
+
+  function setTheta(th){
+    S.theta=th;
+    var c=Math.cos(th);
+    door.setAttribute("transform","translate("+DX+",0) scale("+c.toFixed(3)+",1) translate("+(-DX)+",0)");
+  }
+  function animateDoor(to,done){
+    var from=S.theta,start=null,dur=700;
+    function step(ts){
+      if(start===null)start=ts;
+      var k=Math.min(1,(ts-start)/dur);
+      setTheta(from+(to-from)*k);
+      if(k<1)requestAnimationFrame(step);else if(done)done();
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ---- panel close-up (100 units per inch)
+  var panel=document.getElementById("panel");
+  function drawPanel(){
+    while(panel.firstChild)panel.removeChild(panel.firstChild);
+    var dead=S.battery==="dead";
+    el("rect",{x:2,y:2,width:396,height:696,rx:26,fill:"#E4E4E4",stroke:"#8B8B8B","stroke-width":4},panel);
+    // display 0.9 in
+    el("rect",{x:40,y:50,width:320,height:90,rx:10,fill:dead?"#2a3036":INK},panel);
+    if(!dead){
+      var tx=el("text",{x:62,y:106,"font-size":"38","font-weight":"700",fill:"#fff"},panel);tx.textContent=S.locked?"LOCKED":"UNLOCKED";
+      el("circle",{cx:336,cy:95,r:11,fill:S.locked?RED:"#3DAE6B"},panel);
+    }
+    // OPEN 2.3 in
+    var o=el("g",{"class":"hit",role:"button",tabindex:"0","aria-label":"OPEN button"},panel);
+    el("rect",{x:40,y:180,width:320,height:230,rx:18,fill:dead?"#6b747c":GREEN,stroke:"#0f3d24","stroke-width":3},o);
+    var ot=el("text",{x:200,y:318,"text-anchor":"middle","font-size":"78",fill:"#fff"},o);ot.textContent="OPEN";
+    el("rect",{x:110,y:344,width:180,height:8,rx:4,fill:"#fff"},o);
+    // LOCK / UNLOCK 1.2 in
+    var l=el("g",{"class":"hit",role:"button",tabindex:"0","aria-label":"LOCK or UNLOCK button"},panel);
+    el("rect",{x:40,y:450,width:320,height:120,rx:16,fill:"#fff",stroke:INK,"stroke-width":4},l);
+    var lt=el("text",{x:200,y:524,"text-anchor":"middle","font-size":"34","font-weight":"600",fill:dead?"#9aa3ab":INK},l);lt.textContent="LOCK / UNLOCK";
+    // battery light
+    var bc=dead?"#9aa3ab":S.battery==="ok"?"#3DAE6B":AMBER;
+    var bd=el("circle",{cx:90,cy:630,r:18,fill:bc,stroke:"#4a4a4a","stroke-width":2},panel);
+    if(S.battery==="low"){bd.setAttribute("class","blink")}
+    var bt=el("text",{x:125,y:640,"font-size":"30",fill:INK},panel);bt.textContent=dead?"NO POWER":S.battery==="ok"?"BATTERY OK":"BATTERY LOW";
+    o.addEventListener("click",pressOpen);l.addEventListener("click",pressLock);
+    [[o,pressOpen],[l,pressLock]].forEach(function(p){p[0].addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();p[1]()}})});
+  }
+  var st=document.createElement("style");st.textContent="@keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}.blink{animation:bl 1s infinite}@media (prefers-reduced-motion:reduce){.blink{animation:none}}";document.head.appendChild(st);
+
+  var status=document.getElementById("status");
+  function say(t){status.textContent=t}
+
+  function closeLater(){
+    clearTimeout(S.timer);
+    S.timer=setTimeout(function(){
+      animateDoor(0,function(){S.open=false;say(S.locked?"Door closed and locked.":"Door closed, latch back in.");});
+    },5000);
+  }
+  function openDoor(msg){
+    S.open=true;say(msg);
+    animateDoor(1.2,function(){});
+    closeLater();
+  }
+  function pressOpen(){
+    if(S.battery==="dead"){say("Nothing happens. The panel has no power. Try the manual override.");return}
+    if(S.open){say("Door is already open.");return}
+    if(S.locked){say("Locked. Press LOCK / UNLOCK first.");return}
+    openDoor("Latch released for about 5 seconds. Pull the door now.");
+  }
+  function pressLock(){
+    if(S.battery==="dead"){say("Nothing happens. The panel has no power.");return}
+    S.locked=!S.locked;drawPanel();
+    say(S.locked?"Locked.":"Unlocked. Press OPEN to release the latch.");
+  }
+  document.getElementById("override").addEventListener("click",function(){
+    S.locked=false;drawPanel();
+    openDoor("Manual override used. The latch is released and the door opens.");
+  });
+
+  // battery
+  var bt=document.getElementById("batt");
+  bt.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    S.battery=b.getAttribute("data-v");
+    [].forEach.call(bt.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+    drawPanel();redraw();
+    say(S.battery==="ok"?"Battery OK.":S.battery==="low"?"Battery is low. Look at the panel.":"Battery is dead. The panel is dark.");
+  });
+
+  // person + height
+  document.getElementById("person").addEventListener("change",function(e){S.person=e.target.value;redraw()});
+  var hs=document.getElementById("height"),hv=document.getElementById("hv"),vd=document.getElementById("verdict");
+  hs.addEventListener("input",function(){S.h=+hs.value;redraw()});
+  function redraw(){
+    hv.textContent=S.h;
+    var tgt=drawRoomPanel();drawFig(tgt);
+    var top=S.h+7, ok=S.h>=34&&top<=48;
+    vd.className="verdict "+(ok?"ok":"bad");
+    vd.textContent=ok
+      ?"Panel runs from "+S.h+" to "+top+" in above the floor. That sits inside the 34 to 48 in band for door hardware."
+      :"Panel runs from "+S.h+" to "+top+" in above the floor. Part of it is outside the 34 to 48 in band for door hardware.";
+  }
+
+  // ---- tasks
+  var tk=document.getElementById("tasks");
+  function renderTasks(){
+    tk.innerHTML="";
+    TASKS.forEach(function(t){
+      var r=R.tasks[t.id],d=document.createElement("div");d.className="task";
+      d.innerHTML="<h3></h3><p></p>";
+      d.querySelector("h3").textContent=t.t;d.querySelector("p").textContent=t.d;
+      var row=document.createElement("div");row.className="row";row.style.marginTop="0";
+      var s=document.createElement("button");s.className="act";s.textContent="Start";
+      var f=document.createElement("button");f.className="act";f.textContent="Done";
+      var tm=document.createElement("span");tm.className="time";tm.textContent=r.secs!==""?r.secs+" s":"";
+      s.onclick=function(){r.start=Date.now();r.secs="";tm.textContent="timing...";save()};
+      f.onclick=function(){if(!r.start)return;r.secs=((Date.now()-r.start)/1000).toFixed(1);r.start=0;tm.textContent=r.secs+" s";save()};
+      row.appendChild(s);row.appendChild(f);row.appendChild(tm);d.appendChild(row);
+      var lb=document.createElement("label");lb.style.marginTop="10px";lb.textContent="How easy was it? 1 is very hard, 5 is very easy";d.appendChild(lb);
+      var rt=document.createElement("div");rt.className="rate";
+      for(var i=1;i<=5;i++){(function(i){
+        var b=document.createElement("button");b.textContent=i;b.setAttribute("aria-pressed",String(r.rating===String(i)));
+        b.onclick=function(){r.rating=String(i);[].forEach.call(rt.children,function(x,j){x.setAttribute("aria-pressed",String(j+1===i))});save()};
+        rt.appendChild(b)})(i)}
+      d.appendChild(rt);tk.appendChild(d);
+    });
+  }
+  var who=document.getElementById("who"),age=document.getElementById("age"),notes=document.getElementById("notes");
+  who.value=R.who||"";age.value=R.age||"";notes.value=R.notes||"";
+  who.oninput=function(){R.who=who.value;save()};age.onchange=function(){R.age=age.value;save()};notes.oninput=function(){R.notes=notes.value;save()};
+
+  function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  document.getElementById("copy").onclick=function(){
+    var rows=[["tester","age_group","task","seconds","ease_1_to_5","notes"]];
+    TASKS.forEach(function(t,i){var r=R.tasks[t.id];rows.push([R.who,R.age,t.t,r.secs,r.rating,i===0?R.notes:""])});
+    var txt=rows.map(function(r){return r.map(csvCell).join(",")}).join("\n");
+    var msg=document.getElementById("copied");
+    function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");msg.textContent="Copied."}catch(e){msg.textContent="Could not copy. Select the text yourself."}document.body.removeChild(ta)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){msg.textContent="Copied."},fallback)}else fallback();
+  };
+  document.getElementById("reset").onclick=function(){
+    if(!confirm("Clear this tester's times, ratings and notes?"))return;
+    R={who:"",age:"",notes:"",tasks:{}};TASKS.forEach(function(t){R.tasks[t.id]={start:0,secs:"",rating:""}});
+    who.value="";age.value="";notes.value="";save();renderTasks();
+  };
+
+  // init
+  setTheta(0);drawPanel();redraw();renderTasks();
+})();
+</script>
+</body>
+</html>

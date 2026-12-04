@@ -135,7 +135,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <label for="notes" style="margin-top:14px">Anything that confused you or that you would change?</label>
       <textarea id="notes" rows="3"></textarea>
       <div class="row">
-        <button class="act primary" id="copy">Copy results (CSV)</button>
+        <button class="act primary" id="copy">Copy results</button>
+        <button class="act" id="copycsv">Copy as CSV (for a sheet)</button>
         <button class="act" id="reset">Clear all</button>
         <span class="small" id="copied" role="status" aria-live="polite"></span>
       </div>
@@ -393,13 +394,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   who.oninput=function(){R.who=who.value;save()};age.onchange=function(){R.age=age.value;save()};notes.oninput=function(){R.notes=notes.value;save()};
 
   function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-  document.getElementById("copy").onclick=function(){
-    var rows=[["tester","age_group","task","seconds","ease_1_to_5","latch_message_clear","release_time_feel","notes"]];
-    TASKS.forEach(function(t,i){var r=R.tasks[t.id];rows.push([R.who,R.age,t.t,r.secs,r.rating,i===0?R.clear:"",i===0?R.feel:"",i===0?R.notes:""])});
-    var txt=rows.map(function(r){return r.map(csvCell).join(",")}).join("\n");
+  function copyOut(txt){
     var msg=document.getElementById("copied");
     function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");msg.textContent="Copied."}catch(e){msg.textContent="Could not copy. Select the text yourself."}document.body.removeChild(ta)}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){msg.textContent="Copied."},fallback)}else fallback();
+  }
+  document.getElementById("copy").onclick=function(){
+    var L=["VIRTUAL TEST ROOM RESULTS","Tester: "+(R.who||"(no name)")+" | Age group: "+(R.age||"(not chosen)"),""];
+    TASKS.forEach(function(t){var r=R.tasks[t.id];L.push(t.t+": "+(r.secs!==""?r.secs+" sec":"not timed")+", ease "+(r.rating?r.rating+"/5":"not rated"))});
+    L.push("","Latch message clear: "+(R.clear||"not answered"),"Release time: "+(R.feel||"not answered"),"Notes: "+(R.notes?R.notes.replace(/\s*\n\s*/g," "):"none"));
+    copyOut(L.join("\n"));
+  };
+  document.getElementById("copycsv").onclick=function(){
+    var rows=[["tester","age_group","task","seconds","ease_1_to_5","latch_message_clear","release_time_feel","notes"]];
+    TASKS.forEach(function(t,i){var r=R.tasks[t.id];rows.push([R.who,R.age,t.t,r.secs,r.rating,i===0?R.clear:"",i===0?R.feel:"",i===0?R.notes:""])});
+    copyOut(rows.map(function(r){return r.map(csvCell).join(",")}).join("\n"));
   };
   document.getElementById("reset").onclick=function(){
     if(!confirm("Clear this tester's times, ratings and notes?"))return;
